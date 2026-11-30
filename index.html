@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Selaras atau Hukuman</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Outfit:wght@500;800&display=swap">
+<style>
+:root{--bg:#F3F0FF;--ink:#1A1033;--card:#fff;--p1:#2D6BFF;--p2:#FF3D8B;--line:#1A1033;--sun:#FFE14D;--good:#12B76A;--bad:#E5384B;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#150F2B;--ink:#F3F0FF;--card:#241A47;--line:#F3F0FF}}
+:root[data-theme="dark"]{--bg:#150F2B;--ink:#F3F0FF;--card:#241A47;--line:#F3F0FF}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font-family:Outfit,system-ui,sans-serif;font-weight:500;font-size:17px;overflow-x:hidden}
+h1,h2,.d{font-family:"Dela Gothic One",system-ui,sans-serif;font-weight:400;margin:0;line-height:1.05}
+#app{max-width:560px;margin:0 auto;min-height:100%;padding:18px 18px 28px;display:flex}
+.screen{display:none;flex:1;flex-direction:column;gap:14px}
+.screen.on{display:flex}
+h1{font-size:clamp(40px,12vw,60px)}
+h2{font-size:26px}
+p{margin:0}.muted{opacity:.75}.center{text-align:center}
+.btn{font:inherit;font-weight:800;border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:14px 18px;font-size:18px;cursor:pointer;box-shadow:0 5px 0 var(--line);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.btn:focus-visible,input:focus-visible,.seg button:focus-visible{outline:4px solid var(--p2);outline-offset:2px}
+.btn.main{background:var(--p1);color:#fff;font-size:22px;padding:18px}
+.btn.good{background:var(--good);color:#fff}.btn.bad{background:var(--bad);color:#fff}
+.seg{display:flex;border:3px solid var(--line);border-radius:14px;overflow:hidden}
+.seg button{flex:1;font:inherit;font-weight:800;border:0;padding:12px 6px;background:var(--card);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--sun);color:#1A1033}
+.lbl{font-weight:800;margin-bottom:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input{font:inherit;font-weight:700;border:3px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);color:var(--ink);min-width:0;width:100%}
+.venn{position:relative;height:120px;margin:4px auto 0;width:100%;max-width:300px}
+.venn i{position:absolute;top:0;width:120px;height:120px;border-radius:50%;border:4px solid var(--line);mix-blend-mode:multiply;transition:left .5s,right .5s}
+.venn .a{background:var(--p1);left:calc(50% - 120px + var(--g,30px))}
+.venn .b{background:var(--p2);right:calc(50% - 120px + var(--g,30px))}
+@media (prefers-color-scheme:dark){.venn i{mix-blend-mode:screen}}
+.hud{display:flex;justify-content:space-between;font-weight:800}
+.cat{border:4px solid var(--line);border-radius:28px;background:var(--sun);color:#1A1033;padding:26px 18px;text-align:center;box-shadow:0 8px 0 var(--line)}
+.cat small{display:block;font-weight:800;margin-bottom:8px}
+.cat .d{font-size:clamp(30px,9vw,44px)}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:200px}
+.num{font-family:"Dela Gothic One",sans-serif;font-size:min(55vw,240px);color:var(--p2);line-height:1}
+.go{font-size:min(17vw,80px);color:var(--good);text-align:center}
+.pen{background:var(--p2);color:#fff;border:4px solid var(--line);border-radius:28px;padding:26px 18px;text-align:center;box-shadow:0 8px 0 var(--line)}
+.pen .d{font-size:26px;margin-top:10px}
+.bigE{font-size:84px;text-align:center}
+.pop{animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<section class="screen on" id="s-home">
+  <h1>Selaras atau Hukuman</h1>
+  <p class="muted">Dua pemain, satu kategori. Hitung mundur, lalu ucapkan satu kata bersamaan. Beda? Ulang sampai kata kalian sama.</p>
+  <div class="venn" aria-hidden="true"><i class="a"></i><i class="b"></i></div>
+  <div><p class="lbl">Nama pemain</p><div class="two"><input id="n1" placeholder="Pemain 1" maxlength="12"><input id="n2" placeholder="Pemain 2" maxlength="12"></div></div>
+  <div><p class="lbl">Level kategori</p><div class="seg" id="lvl"></div><p class="muted" id="lvd" style="margin-top:6px;font-size:15px"></p></div>
+  <div><p class="lbl">Batas percobaan sebelum hukuman</p><div class="seg" id="lim"></div></div>
+  <button class="btn main" id="start" style="margin-top:auto">Mulai main</button>
+</section>
+
+<section class="screen" id="s-cat">
+  <div class="hud"><span id="att"></span><span id="who"></span></div>
+  <div class="venn" id="v1" aria-hidden="true"><i class="a"></i><i class="b"></i></div>
+  <div class="cat pop" id="cat"></div>
+  <p class="center muted">Pikirkan satu kata. Jangan lihat wajah lawan dulu.</p>
+  <button class="btn main" id="ready" style="margin-top:auto">Siap, hitung mundur</button>
+</section>
+
+<section class="screen" id="s-count">
+  <p class="center" style="font-weight:800" id="cc"></p>
+  <div class="stage"><div class="num" id="num">3</div></div>
+</section>
+
+<section class="screen" id="s-judge">
+  <p class="center" style="font-weight:800" id="cj"></p>
+  <h2 class="center">Kata kalian sama?</h2>
+  <button class="btn good" id="same" style="margin-top:auto">Sama!</button>
+  <button class="btn bad" id="diff" style="margin-bottom:auto">Beda</button>
+</section>
+
+<section class="screen" id="s-win">
+  <div class="center"><div class="bigE pop" id="we"></div><h2 id="wt"></h2></div>
+  <p class="center" id="wd"></p>
+  <button class="btn main" id="again" style="margin-top:auto">Main lagi dengan kategori baru</button>
+  <button class="btn" id="home">Ganti pemain atau level</button>
+</section>
+
+<section class="screen" id="s-pen">
+  <div class="center"><div class="bigE">⏰</div><h2>Batas percobaan habis!</h2></div>
+  <div class="pen"><p style="font-weight:800">Hukuman untuk kalian berdua</p><div class="d" id="pt"></div></div>
+  <button class="btn" id="reroll">Ganti hukuman</button>
+  <button class="btn main" id="pdone" style="margin-top:auto">Hukuman selesai</button>
+</section>
+
+</div>
+<script>
+const CAT=[
+["Buah","Warna","Hewan peliharaan","Minuman dingin","Kota di Indonesia","Alat dapur","Sayuran","Pelajaran sekolah","Pakaian","Bagian tubuh","Olahraga","Jajanan pinggir jalan","Alat tulis","Kendaraan"],
+["Benda di kamar mandi","Sesuatu yang berwarna merah","Hal yang dibawa saat liburan","Nama artis Indonesia","Makanan saat sakit","Benda di tas cewek","Pekerjaan","Hal yang ada di pasar","Aplikasi di HP","Hewan di kebun binatang","Barang yang sering hilang","Bumbu dapur","Hal yang dilakukan sebelum tidur","Lagu yang pasti dikenal semua orang"],
+["Sesuatu yang bulat","Hal yang bikin kesal","Sesuatu yang dingin","Sesuatu yang bisa dilipat","Hal yang bikin malu","Sesuatu yang ada di langit","Alasan terlambat","Hal yang ada di pesta","Sesuatu yang harum","Hal yang bikin ketawa","Sesuatu yang tajam","Sesuatu yang kamu lihat hari ini","Hal yang dilakukan saat bosan","Sesuatu yang berisik"]];
+const LV=[{n:"Mudah",d:"Kategori sempit dan umum, gampang sama."},{n:"Sedang",d:"Kategori lebih luas, mulai banyak pilihan."},{n:"Gila",d:"Kategori abstrak. Siap-siap debat dan tertawa."}];
+const LIM=[3,5,8];
+const PEN=["Bicara dengan suara robot sampai ronde berikutnya","Saling memuji dalam 15 detik tanpa jeda","Berpelukan dan bilang “kita tidak cocok”","Tiru gaya jalan satu sama lain","Nyanyikan lagu ulang tahun dengan nada sirene","Saling tatap 20 detik tanpa tertawa","Ceritakan satu rahasia kecil ke kamera","Jadi pembawa berita yang membacakan kata-kata tadi"];
+const $=id=>document.getElementById(id);
+let cfg={l:0,m:1},names=["",""],used=[],tries=0,cat="",ctx,iv;
+function beep(f=600,d=.1,v=.14){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.type="square";o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d)}catch(e){}}
+function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id))}
+function mk(id,arr,key,lab){const el=$(id);el.innerHTML="";arr.forEach((x,i)=>{const b=document.createElement("button");b.textContent=lab(x);b.setAttribute("aria-pressed",cfg[key]===i);b.onclick=()=>{cfg[key]=i;mk(id,arr,key,lab);if(key==="l")$("lvd").textContent=LV[i].d};el.appendChild(b)})}
+mk("lvl",LV,"l",x=>x.n);mk("lim",LIM,"m",x=>x+"x");$("lvd").textContent=LV[0].d;
+
+function venn(){const g=Math.max(0,60-tries*(60/LIM[cfg.m]));$("v1").style.setProperty("--g",(60-g)+"px")}
+$("start").onclick=()=>{names=[$("n1").value.trim()||"Pemain 1",$("n2").value.trim()||"Pemain 2"];used=[];newGame()};
+function newGame(){tries=0;pick();round()}
+function pick(){const pool=CAT[cfg.l].filter(c=>!used.includes(c));const p=pool.length?pool:CAT[cfg.l];cat=p[Math.floor(Math.random()*p.length)];used.push(cat);if(used.length>=CAT[cfg.l].length)used=[]}
+function round(){
+  $("att").textContent=`Percobaan ${tries+1} dari ${LIM[cfg.m]}`;$("who").textContent=`${names[0]} & ${names[1]}`;
+  $("cat").innerHTML=`<small>Kategori</small><div class="d">${cat}</div>`;
+  const c=$("cat");c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop");
+  $("v1").style.setProperty("--g",(10+tries*(50/LIM[cfg.m]))+"px");
+  show("s-cat");
+}
+$("ready").onclick=()=>{
+  show("s-count");$("cc").textContent=`${cat}: ucapkan serentak!`;
+  let n=3;const num=$("num");num.className="num";num.textContent=n;beep(500);buzz(40);
+  clearInterval(iv);
+  iv=setInterval(()=>{n--;if(n>0){num.textContent=n;beep(500);buzz(40)}else if(n===0){num.className="num go";num.textContent="SEKARANG!";beep(1000,.3);buzz(200)}else{clearInterval(iv);$("cj").textContent=`${cat} · percobaan ${tries+1}`;show("s-judge")}},900);
+};
+$("same").onclick=()=>{
+  const t=tries+1;$("we").textContent=t===1?"🤯":t<=3?"🥰":"😅";
+  $("wt").textContent=t===1?"Satu otak! Percobaan pertama langsung sama":t<=3?`Sehati! Sama di percobaan ke-${t}`:`Akhirnya sama di percobaan ke-${t}`;
+  $("wd").textContent=`${names[0]} dan ${names[1]} menemukan kata yang sama untuk “${cat}”.`;
+  beep(880,.15);setTimeout(()=>beep(1180,.3),150);buzz(300);show("s-win")};
+$("diff").onclick=()=>{tries++;beep(200,.3);buzz(100);if(tries>=LIM[cfg.m]){$("pt").textContent=PEN[Math.floor(Math.random()*PEN.length)];show("s-pen")}else{pick();round()}};
+$("reroll").onclick=()=>{$("pt").textContent=PEN[Math.floor(Math.random()*PEN.length)]};
+$("pdone").onclick=newGame;$("again").onclick=newGame;$("home").onclick=()=>show("s-home");
+</script>
+</body>
+</html>
